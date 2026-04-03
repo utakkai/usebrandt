@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRANDT Eyewear | Visão de Ouro</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Tailwind CSS for layout utilities -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            gold: '#D4AF37',
+                            dark: '#0A0A0A',
+                            bg: '#F9F9F9'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-brand-bg font-sans selection:bg-brand-gold/30">
+
+    <!-- Navbar -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-6">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <div class="text-2xl font-serif font-bold tracking-tighter flex items-center gap-2">
+                <div class="w-8 h-8 bg-brand-dark rounded-full flex items-center justify-center">
+                    <div class="w-4 h-4 bg-brand-gold rounded-full"></div>
+                </div>
+                BRANDT
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium">
+                <a href="#colecao" class="hover:text-brand-gold transition-colors">Coleção</a>
+                <a href="#tecnologia" class="hover:text-brand-gold transition-colors">Tecnologia</a>
+                <a href="#sobre" class="hover:text-brand-gold transition-colors">Sobre</a>
+                <div class="flex items-center gap-4 border-l pl-8">
+                    <button id="cart-toggle" class="relative p-2 hover:text-brand-gold transition-colors">
+                        <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                        <span id="cart-count" class="hidden absolute -top-1 -right-1 bg-brand-gold text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white">0</span>
+                    </button>
+                    <button class="bg-brand-dark text-white px-6 py-2 rounded-full hover:bg-brand-gold transition-all duration-300 shadow-lg">
+                        Comprar Agora
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4 md:hidden">
+                <button id="cart-toggle-mobile" class="relative p-2">
+                    <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                    <span id="cart-count-mobile" class="hidden absolute -top-1 -right-1 bg-brand-gold text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                </button>
+                <button id="menu-toggle">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden absolute top-full left-0 right-0 bg-white border-t p-6 flex flex-col space-y-4 md:hidden shadow-xl">
+            <a href="#colecao" class="mobile-link">Coleção</a>
+            <a href="#tecnologia" class="mobile-link">Tecnologia</a>
+            <a href="#sobre" class="mobile-link">Sobre</a>
+            <button class="bg-brand-dark text-white px-6 py-3 rounded-full">Comprar Agora</button>
+        </div>
+    </nav>
+
+    <!-- Cart Drawer -->
+    <div id="cart-overlay" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-[60]"></div>
+    <div id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-[70] shadow-2xl flex flex-col translate-x-full transition-transform duration-300 ease-in-out">
+        <div class="p-6 border-b flex justify-between items-center bg-brand-dark text-white">
+            <h2 class="text-xl font-serif font-bold flex items-center gap-2">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-brand-gold"></i> Seu Carrinho
+            </h2>
+            <button id="cart-close" class="p-2 hover:bg-white/10 rounded-full transition-colors">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-6">
+            <!-- Empty state -->
+            <div id="cart-empty" class="h-full flex flex-col items-center justify-center text-center space-y-4">
+                <div class="w-20 h-20 bg-brand-bg rounded-full flex items-center justify-center">
+                    <i data-lucide="shopping-bag" class="w-10 h-10 text-gray-300"></i>
+                </div>
+                <p class="text-gray-500 font-serif italic">Seu carrinho está vazio.</p>
+                <button id="continue-shopping" class="text-brand-gold font-bold hover:underline">Continuar Comprando</button>
+            </div>
+            <!-- Items will be injected here -->
+        </div>
+
+        <div id="cart-footer" class="hidden p-6 border-t bg-brand-bg">
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-gray-500 uppercase tracking-widest text-xs font-bold">Subtotal</span>
+                <span id="cart-total" class="text-2xl font-serif font-bold">R$ 0.00</span>
+            </div>
+            <button id="checkout-btn" class="w-full bg-brand-dark text-white py-4 rounded-full font-bold flex items-center justify-center gap-3 hover:bg-brand-gold transition-all shadow-lg group">
+                Finalizar Compra <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
+            </button>
+            <p class="text-[10px] text-center text-gray-400 mt-4 uppercase tracking-tighter">
+                Taxas e frete calculados no checkout Shopify
+            </p>
+        </div>
+    </div>
+
+    <main>
+        <!-- Hero -->
+        <section class="relative min-h-screen flex items-center pt-20 overflow-hidden bg-brand-bg">
+            <div class="absolute top-0 left-0 w-full h-full pointer-events-none">
+                <div class="absolute -top-[20%] -left-[10%] w-[80%] h-[120%] border-[1px] border-brand-gold/20 rounded-full opacity-50"></div>
+                <div class="absolute top-[10%] -left-[5%] w-[60%] h-[100%] border-[1px] border-brand-gold/10 rounded-full opacity-30"></div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center relative z-10">
+                <div class="animate-fade-in-left">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-gold/10 text-brand-gold text-xs font-bold uppercase tracking-widest mb-6">
+                        <i data-lucide="sparkles" class="w-3 h-3"></i> Coleção 2026
+                    </div>
+                    <h1 class="text-5xl md:text-8xl font-serif leading-none mb-6 tracking-tighter">
+                        Visão de <br>
+                        <span class="text-brand-gold italic">Ouro.</span>
+                    </h1>
+                    <p class="text-lg text-gray-500 mb-8 max-w-md leading-relaxed">
+                        A BRANDT redefine o luxo ótico. Peças exclusivas que combinam a precisão da engenharia com a elegância do design artesanal.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#colecao" class="bg-brand-dark text-white px-10 py-4 rounded-full font-bold hover:bg-brand-gold transition-all shadow-xl flex items-center justify-center gap-2">
+                            Explorar Coleção <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </a>
+                        <button class="px-10 py-4 rounded-full font-bold border border-gray-200 hover:bg-gray-50 transition-all">
+                            Nossa História
+                        </button>
+                    </div>
+                </div>
+
+                <div class="relative animate-scale-in">
+                    <div class="aspect-[4/5] rounded-3xl overflow-hidden shadow-2xl border-8 border-white">
+                        <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&q=80&w=1000" alt="Modelo usando óculos BRANDT" class="w-full h-full object-cover">
+                    </div>
+                    <div class="absolute -bottom-6 -left-6 bg-brand-dark text-white p-6 rounded-2xl shadow-2xl max-w-[220px] border border-brand-gold/30 floating">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-8 h-8 bg-brand-gold rounded-full flex items-center justify-center">
+                                <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-dark"></i>
+                            </div>
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-brand-gold">Exclusividade</span>
+                        </div>
+                        <p class="text-xs text-gray-400 leading-relaxed">Cada armação é numerada e produzida em tiragem limitada.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Products -->
+        <section id="colecao" class="py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+                    <div>
+                        <h2 class="text-4xl md:text-5xl font-serif mb-4 tracking-tight">Coleção de Assinatura</h2>
+                        <p class="text-gray-500 max-w-md">Descubra a peça que define seu estilo único.</p>
+                    </div>
+                    <div class="flex gap-4">
+                        <button class="px-6 py-2 rounded-full border border-gray-200 text-sm font-bold hover:bg-gray-50">Todos</button>
+                        <button class="px-6 py-2 rounded-full border border-brand-gold text-brand-gold text-sm font-bold">Solar</button>
+                        <button class="px-6 py-2 rounded-full border border-gray-200 text-sm font-bold hover:bg-gray-50">Grau</button>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Product 1 -->
+                    <div class="group product-card" data-id="variant_1" data-name="Aura Gold Classic" data-price="1250.00" data-category="Solar" data-image="https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&q=80&w=600">
+                        <div class="relative aspect-square rounded-3xl overflow-hidden bg-brand-bg mb-6 border border-gray-100">
+                            <img src="https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&q=80&w=600" alt="Aura Gold Classic" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
+                                <button class="add-to-cart bg-white text-brand-dark p-4 rounded-full shadow-xl hover:bg-brand-gold hover:text-white transition-all transform translate-y-4 group-hover:translate-y-0 duration-300">
+                                    <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                                </button>
+                            </div>
+                            <div class="absolute top-4 left-4">
+                                <span class="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">Solar</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xl font-serif font-bold mb-1">Aura Gold Classic</h3>
+                                <p class="text-sm text-gray-400">Edição Limitada</p>
+                            </div>
+                            <p class="text-lg font-bold text-brand-gold">R$ 1250.00</p>
+                        </div>
+                    </div>
+                    <!-- Product 2 -->
+                    <div class="group product-card" data-id="variant_2" data-name="Noir Elegance" data-price="980.00" data-category="Grau" data-image="https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&q=80&w=600">
+                        <div class="relative aspect-square rounded-3xl overflow-hidden bg-brand-bg mb-6 border border-gray-100">
+                            <img src="https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&q=80&w=600" alt="Noir Elegance" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
+                                <button class="add-to-cart bg-white text-brand-dark p-4 rounded-full shadow-xl hover:bg-brand-gold hover:text-white transition-all transform translate-y-4 group-hover:translate-y-0 duration-300">
+                                    <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                                </button>
+                            </div>
+                            <div class="absolute top-4 left-4">
+                                <span class="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">Grau</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xl font-serif font-bold mb-1">Noir Elegance</h3>
+                                <p class="text-sm text-gray-400">Edição Limitada</p>
+                            </div>
+                            <p class="text-lg font-bold text-brand-gold">R$ 980.00</p>
+                        </div>
+                    </div>
+                    <!-- Product 3 -->
+                    <div class="group product-card" data-id="variant_3" data-name="Titanium Zenith" data-price="1540.00" data-category="Premium" data-image="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&q=80&w=600">
+                        <div class="relative aspect-square rounded-3xl overflow-hidden bg-brand-bg mb-6 border border-gray-100">
+                            <img src="https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&q=80&w=600" alt="Titanium Zenith" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
+                                <button class="add-to-cart bg-white text-brand-dark p-4 rounded-full shadow-xl hover:bg-brand-gold hover:text-white transition-all transform translate-y-4 group-hover:translate-y-0 duration-300">
+                                    <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                                </button>
+                            </div>
+                            <div class="absolute top-4 left-4">
+                                <span class="bg-white/90 backdrop-blur px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest">Premium</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xl font-serif font-bold mb-1">Titanium Zenith</h3>
+                                <p class="text-sm text-gray-400">Edição Limitada</p>
+                            </div>
+                            <p class="text-lg font-bold text-brand-gold">R$ 1540.00</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Banner -->
+        <section class="py-24 bg-brand-dark text-white relative overflow-hidden border-y border-brand-gold/20">
+            <div class="absolute inset-0 opacity-20">
+                <div class="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-brand-gold/40 via-transparent to-transparent"></div>
+            </div>
+            <div class="max-w-7xl mx-auto px-6 text-center relative z-10">
+                <span class="text-brand-gold text-xs font-bold uppercase tracking-[0.3em] mb-6 block">Oportunidade Única</span>
+                <h2 class="text-4xl md:text-6xl font-serif mb-10 tracking-tight">Experimente o luxo em cada detalhe.</h2>
+                <a href="#colecao" class="inline-block bg-brand-gold text-brand-dark px-12 py-5 rounded-full font-bold hover:bg-white transition-all shadow-2xl transform hover:scale-105">
+                    Garantir Meu BRANDT
+                </a>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section id="tecnologia" class="py-24 bg-brand-dark text-white relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] border border-brand-gold rounded-full"></div>
+            </div>
+            
+            <div class="max-w-7xl mx-auto px-6 relative z-10">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl md:text-5xl font-serif mb-4">Engenharia de Prestígio</h2>
+                    <p class="text-gray-400 max-w-2xl mx-auto">
+                        Na BRANDT, a tecnologia não é apenas funcionalidade; é uma forma de arte. Cada detalhe é pensado para elevar sua experiência visual.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-12">
+                    <div class="p-10 rounded-3xl bg-white/5 border border-white/10 hover:border-brand-gold/50 transition-all group">
+                        <div class="w-14 h-14 bg-brand-gold text-brand-dark rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                            <i data-lucide="eye" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-2xl font-serif mb-4 text-brand-gold">Lentes de Ouro</h3>
+                        <p class="text-gray-400 leading-relaxed">Tratamento exclusivo que garante nitidez absoluta e proteção total.</p>
+                    </div>
+                    <div class="p-10 rounded-3xl bg-white/5 border border-white/10 hover:border-brand-gold/50 transition-all group">
+                        <div class="w-14 h-14 bg-brand-gold text-brand-dark rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                            <i data-lucide="shield-check" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-2xl font-serif mb-4 text-brand-gold">Segurança Certificada</h3>
+                        <p class="text-gray-400 leading-relaxed">Padrões internacionais de proteção UV e resistência a impactos.</p>
+                    </div>
+                    <div class="p-10 rounded-3xl bg-white/5 border border-white/10 hover:border-brand-gold/50 transition-all group">
+                        <div class="w-14 h-14 bg-brand-gold text-brand-dark rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
+                            <i data-lucide="sparkles" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-2xl font-serif mb-4 text-brand-gold">Luxo Sustentável</h3>
+                        <p class="text-gray-400 leading-relaxed">Acetatos italianos biodegradáveis e metais reciclados de alta pureza.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonials -->
+        <section class="py-24 bg-white">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl font-serif mb-4">Vozes da BRANDT</h2>
+                    <p class="text-gray-500">A satisfação de quem escolhe ver o mundo com mais brilho.</p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="p-10 rounded-3xl bg-brand-bg border border-gray-100 relative">
+                        <div class="absolute top-6 right-8 text-brand-gold/20 text-6xl font-serif">"</div>
+                        <p class="text-lg italic mb-8 text-gray-700 relative z-10 leading-relaxed">A BRANDT elevou meu conceito de acessórios. É a primeira vez que sinto que meus óculos realmente fazem parte de quem eu sou.</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-brand-dark rounded-full flex items-center justify-center text-brand-gold font-bold">A</div>
+                            <div>
+                                <p class="font-bold text-brand-dark">Ana Silva</p>
+                                <p class="text-[10px] text-brand-gold uppercase tracking-widest font-bold">Diretora Criativa</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-10 rounded-3xl bg-brand-bg border border-gray-100 relative">
+                        <div class="absolute top-6 right-8 text-brand-gold/20 text-6xl font-serif">"</div>
+                        <p class="text-lg italic mb-8 text-gray-700 relative z-10 leading-relaxed">O atendimento e a personalização são de outro nível. O ajuste virtual foi perfeito, os óculos chegaram impecáveis.</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-brand-dark rounded-full flex items-center justify-center text-brand-gold font-bold">L</div>
+                            <div>
+                                <p class="font-bold text-brand-dark">Lucas Mendes</p>
+                                <p class="text-[10px] text-brand-gold uppercase tracking-widest font-bold">Empresário</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-10 rounded-3xl bg-brand-bg border border-gray-100 relative">
+                        <div class="absolute top-6 right-8 text-brand-gold/20 text-6xl font-serif">"</div>
+                        <p class="text-lg italic mb-8 text-gray-700 relative z-10 leading-relaxed">Sofisticação em cada detalhe. Da embalagem ao produto final, a BRANDT entrega uma experiência de luxo completa.</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-brand-dark rounded-full flex items-center justify-center text-brand-gold font-bold">C</div>
+                            <div>
+                                <p class="font-bold text-brand-dark">Carla Oliveira</p>
+                                <p class="text-[10px] text-brand-gold uppercase tracking-widest font-bold">Influenciadora de Moda</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Visual Section -->
+        <section class="relative py-40 flex items-center justify-center overflow-hidden bg-brand-dark">
+            <div class="absolute inset-0 z-0">
+                <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80&w=2000" alt="Céu dramático" class="w-full h-full object-cover opacity-20 grayscale">
+                <div class="absolute inset-0 bg-gradient-to-b from-brand-dark via-transparent to-brand-dark"></div>
+            </div>
+            <div class="relative z-10 text-center px-6">
+                <div class="max-w-3xl">
+                    <h2 class="text-5xl md:text-7xl font-serif mb-10 leading-none text-white tracking-tighter">
+                        Veja o mundo <br>como ele <span class="text-brand-gold italic">merece</span> ser visto.
+                    </h2>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <input type="email" placeholder="Seu e-mail para novidades" class="px-8 py-4 rounded-full bg-white/10 backdrop-blur border border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-brand-gold shadow-2xl w-full sm:w-80">
+                        <button class="bg-brand-gold text-brand-dark px-10 py-4 rounded-full font-bold shadow-lg hover:bg-white transition-all">
+                            Inscrever-se
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="py-24 bg-brand-bg">
+            <div class="max-w-3xl mx-auto px-6">
+                <h2 class="text-4xl font-serif text-center mb-16">Suporte & FAQ</h2>
+                <div class="space-y-4">
+                    <div class="faq-item bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100">
+                        <button class="faq-toggle w-full flex justify-between items-center p-6 text-left hover:text-brand-gold transition-colors">
+                            <span class="text-lg font-bold font-serif">Como funciona a integração Shopify?</span>
+                            <i data-lucide="plus" class="w-5 h-5 text-brand-gold"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6 text-gray-500 leading-relaxed">
+                            Nossa loja utiliza a infraestrutura segura do Shopify para processar pagamentos. Ao finalizar sua compra, você será direcionado para o checkout oficial da Shopify.
+                        </div>
+                    </div>
+                    <div class="faq-item bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100">
+                        <button class="faq-toggle w-full flex justify-between items-center p-6 text-left hover:text-brand-gold transition-colors">
+                            <span class="text-lg font-bold font-serif">Posso parcelar minha compra?</span>
+                            <i data-lucide="plus" class="w-5 h-5 text-brand-gold"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6 text-gray-500 leading-relaxed">
+                            Sim, através do checkout Shopify oferecemos parcelamento em até 10x sem juros nos principais cartões de crédito.
+                        </div>
+                    </div>
+                    <div class="faq-item bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100">
+                        <button class="faq-toggle w-full flex justify-between items-center p-6 text-left hover:text-brand-gold transition-colors">
+                            <span class="text-lg font-bold font-serif">As armações têm garantia?</span>
+                            <i data-lucide="plus" class="w-5 h-5 text-brand-gold"></i>
+                        </button>
+                        <div class="faq-content hidden px-6 pb-6 text-gray-500 leading-relaxed">
+                            Oferecemos garantia vitalícia contra defeitos de fabricação em todas as nossas armações de Titanium e Acetato Premium.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-dark text-white py-20">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-16 mb-16">
+                <div class="col-span-2">
+                    <div class="text-4xl font-serif font-bold mb-8 tracking-tighter flex items-center gap-3">
+                        <div class="w-10 h-10 bg-brand-gold rounded-full"></div>
+                        BRANDT
+                    </div>
+                    <p class="text-gray-400 max-w-sm mb-10 leading-relaxed">
+                        Excelência em ótica. Unindo a tradição do design clássico com a inovação tecnológica para uma visão sem limites.
+                    </p>
+                    <div class="flex gap-6">
+                        <a href="#" class="text-gray-400 hover:text-brand-gold transition-colors"><i data-lucide="instagram" class="w-6 h-6"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-brand-gold transition-colors"><i data-lucide="facebook" class="w-6 h-6"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-brand-gold transition-colors"><i data-lucide="twitter" class="w-6 h-6"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-brand-gold font-bold uppercase tracking-widest text-xs mb-8">Coleções</h4>
+                    <ul class="space-y-4 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Solar Masculino</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Solar Feminino</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Armações de Grau</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Edições Limitadas</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-brand-gold font-bold uppercase tracking-widest text-xs mb-8">Institucional</h4>
+                    <ul class="space-y-4 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Nossa História</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Tecnologia de Lentes</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Trabalhe Conosco</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Contato</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="pt-10 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-6 text-[10px] text-gray-500 uppercase tracking-[0.2em]">
+                <p>© 2026 BRANDT Eyewear. Powered by Shopify.</p>
+                <div class="flex gap-10">
+                    <a href="#" class="hover:text-white">Privacidade</a>
+                    <a href="#" class="hover:text-white">Termos</a>
+                    <a href="#" class="hover:text-white">Cookies</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
